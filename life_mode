@@ -1,0 +1,491 @@
+
+name: Build LIFE MODE App
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Create Flutter project
+        run: flutter create --project-name life_mode --org com.lifemode --platforms android .
+
+      - name: Create LIFE MODE app
+        shell: bash
+        run: |
+          mkdir -p lib assets/brand
+
+          cat > pubspec.yaml <<'EOF'
+          name: life_mode
+          description: LIFE MODE Islamic lifestyle app
+          publish_to: none
+          version: 1.0.0+1
+
+          environment:
+            sdk: '>=3.3.0 <4.0.0'
+
+          dependencies:
+            flutter:
+              sdk: flutter
+            cupertino_icons: ^1.0.8
+
+          dev_dependencies:
+            flutter_test:
+              sdk: flutter
+            flutter_lints: ^4.0.0
+            flutter_launcher_icons: ^0.14.3
+            flutter_native_splash: ^2.4.6
+
+          flutter:
+            uses-material-design: true
+            assets:
+              - assets/brand/life_mode.png
+
+          flutter_launcher_icons:
+            android: true
+            image_path: assets/brand/life_mode.png
+            adaptive_icon_background: "#101B35"
+            adaptive_icon_foreground: assets/brand/life_mode.png
+
+          flutter_native_splash:
+            color: "#101B35"
+            image: assets/brand/life_mode.png
+            android_12:
+              color: "#101B35"
+              image: assets/brand/life_mode.png
+              icon_background_color: "#101B35"
+          EOF
+
+          cat > lib/main.dart <<'EOF'
+          import 'package:flutter/material.dart';
+
+          const navy = Color(0xFF101B35);
+          const blue = Color(0xFF287BFF);
+          const gold = Color(0xFFD9B76E);
+
+          void main() {
+            runApp(const LifeModeApp());
+          }
+
+          class LifeModeApp extends StatelessWidget {
+            const LifeModeApp({super.key});
+
+            @override
+            Widget build(BuildContext context) {
+              return MaterialApp(
+                title: 'LIFE MODE',
+                debugShowCheckedModeBanner: false,
+                theme: ThemeData(
+                  brightness: Brightness.dark,
+                  scaffoldBackgroundColor: navy,
+                  colorScheme: ColorScheme.fromSeed(
+                    seedColor: blue,
+                    brightness: Brightness.dark,
+                  ),
+                  useMaterial3: true,
+                ),
+                home: const MainScreen(),
+              );
+            }
+          }
+
+          class MainScreen extends StatefulWidget {
+            const MainScreen({super.key});
+
+            @override
+            State<MainScreen> createState() => _MainScreenState();
+          }
+
+          class _MainScreenState extends State<MainScreen> {
+            int page = 0;
+            int count = 0;
+
+            @override
+            Widget build(BuildContext context) {
+              final pages = [
+                homePage(),
+                noorPage(),
+                islamicPage(),
+                focusPage(),
+                developerPage(),
+              ];
+
+              return Scaffold(
+                appBar: AppBar(
+                  title: const Text(
+                    'LIFE MODE',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 2,
+                    ),
+                  ),
+                  backgroundColor: navy,
+                ),
+                body: pages[page],
+                bottomNavigationBar: NavigationBar(
+                  backgroundColor: const Color(0xFF172440),
+                  selectedIndex: page,
+                  onDestinationSelected: (v) => setState(() => page = v),
+                  destinations: const [
+                    NavigationDestination(
+                      icon: Icon(Icons.home_outlined),
+                      label: 'Home',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.auto_awesome),
+                      label: 'Noor AI',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.menu_book),
+                      label: 'Islamic',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.timer_outlined),
+                      label: 'Focus',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.person_outline),
+                      label: 'Developer',
+                    ),
+                  ],
+                ),
+              );
+            }
+
+            Widget homePage() {
+              return ListView(
+                padding: const EdgeInsets.all(18),
+                children: [
+                  Center(
+                    child: Image.asset(
+                      'assets/brand/life_mode.png',
+                      height: 190,
+                      width: 190,
+                    ),
+                  ),
+                  const SizedBox(height: 15),
+                  const Text(
+                    'Assalamu Alaikum',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Live Better, Closer to Allah',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: gold),
+                  ),
+                  const SizedBox(height: 25),
+                  feature(
+                    Icons.mosque,
+                    'Islamic Lifestyle',
+                    'Quran, Hadith, Dua and daily reminders',
+                  ),
+                  feature(
+                    Icons.auto_awesome,
+                    'Noor AI',
+                    'Your Islamic AI companion',
+                  ),
+                  feature(
+                    Icons.shield_moon,
+                    'Digital Wellbeing',
+                    'Build better digital habits',
+                  ),
+                  feature(
+                    Icons.explore,
+                    'Prayer & Qibla',
+                    'Prayer times and Qibla tools',
+                  ),
+                ],
+              );
+            }
+
+            Widget noorPage() {
+              return ListView(
+                padding: const EdgeInsets.all(20),
+                children: [
+                  const Icon(
+                    Icons.auto_awesome,
+                    size: 65,
+                    color: gold,
+                  ),
+                  const SizedBox(height: 15),
+                  const Text(
+                    'Noor AI',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 15),
+                  feature(
+                    Icons.chat,
+                    'AI Text Chat',
+                    'AI service connection is not active yet.',
+                  ),
+                  feature(
+                    Icons.mic,
+                    'Live Voice',
+                    'Voice conversation will require a secure AI backend.',
+                  ),
+                  const Text(
+                    'Islamic answers must use verified Quran and Hadith references.',
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              );
+            }
+
+            Widget islamicPage() {
+              return ListView(
+                padding: const EdgeInsets.all(18),
+                children: [
+                  const Text(
+                    'Islamic Corner',
+                    style: TextStyle(
+                      fontSize: 27,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  feature(Icons.menu_book, 'Al Quran', 'Quran reader integration pending'),
+                  feature(Icons.library_books, 'Hadith', 'Verified Hadith library pending'),
+                  feature(Icons.favorite, 'Dua & Adhkar', 'Daily duas and remembrance'),
+                  feature(Icons.mosque, 'Prayer Times', 'Location-based prayer calculation pending'),
+                  feature(Icons.explore, 'Qibla', 'Compass integration pending'),
+                ],
+              );
+            }
+
+            Widget focusPage() {
+              return ListView(
+                padding: const EdgeInsets.all(18),
+                children: [
+                  const Text(
+                    'Focus & Tasbih',
+                    style: TextStyle(
+                      fontSize: 27,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  feature(
+                    Icons.timer,
+                    'Focus Mode',
+                    'Real app blocking requires Android permissions and native integration.',
+                  ),
+                  const SizedBox(height: 25),
+                  const Text(
+                    'Tasbih Counter',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 21),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    '$count',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 55,
+                      color: gold,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Center(
+                    child: FilledButton.icon(
+                      onPressed: () => setState(() => count++),
+                      icon: const Icon(Icons.add),
+                      label: const Text('Count'),
+                    ),
+                  ),
+                  Center(
+                    child: TextButton(
+                      onPressed: () => setState(() => count = 0),
+                      child: const Text('Reset'),
+                    ),
+                  ),
+                ],
+              );
+            }
+
+            Widget developerPage() {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(25),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const CircleAvatar(
+                        radius: 48,
+                        backgroundColor: Color(0xFF287BFF),
+                        child: Icon(
+                          Icons.code,
+                          size: 48,
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                      const Text(
+                        'DEVELOPER',
+                        style: TextStyle(
+                          color: gold,
+                          letterSpacing: 4,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'Md. Zihad Hossen',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 25,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      const Text(
+                        'LIFE MODE',
+                        style: TextStyle(color: Colors.white70),
+                      ),
+                      const SizedBox(height: 20),
+                      const Text(
+                        'Designed with purpose.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: gold),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+
+            Widget feature(IconData icon, String title, String subtitle) {
+              return Card(
+                color: const Color(0xFF1B2A49),
+                margin: const EdgeInsets.only(bottom: 12),
+                child: ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: blue.withOpacity(.2),
+                    child: Icon(icon, color: gold),
+                  ),
+                  title: Text(
+                    title,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: Text(subtitle),
+                ),
+              );
+            }
+          }
+          EOF
+
+      - name: Generate LIFE MODE logo
+        run: |
+          python3 -m pip install pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw, ImageFont
+          import os, math
+
+          os.makedirs("assets/brand", exist_ok=True)
+          size = 512
+          im = Image.new("RGB", (size, size), "#101B35")
+          d = ImageDraw.Draw(im)
+
+          d.rounded_rectangle((12,12,500,500), radius=85,
+                              outline="#287BFF", width=9)
+          d.rounded_rectangle((38,38,474,474), radius=70,
+                              outline="#D9B76E", width=3)
+
+          # Islamic arch
+          d.arc((105,55,407,360), 180, 360, fill="#D9B76E", width=10)
+          d.line((105,205,105,355), fill="#D9B76E", width=10)
+          d.line((407,205,407,355), fill="#D9B76E", width=10)
+
+          # Crescent
+          d.ellipse((325,95,405,175), fill="#D9B76E")
+          d.ellipse((350,82,420,157), fill="#101B35")
+
+          # Mosque dome and minarets
+          d.rectangle((155,245,355,335), fill="#172F59")
+          d.ellipse((185,180,325,285), fill="#172F59")
+          d.polygon([(185,235),(255,155),(325,235)], fill="#172F59")
+          d.rectangle((130,205,155,335), fill="#172F59")
+          d.rectangle((355,205,380,335), fill="#172F59")
+          d.ellipse((130,190,155,220), fill="#D9B76E")
+          d.ellipse((355,190,380,220), fill="#D9B76E")
+          d.rectangle((245,265,265,335), fill="#D9B76E")
+
+          # Open Quran
+          d.polygon([(105,350),(250,375),(250,425),(105,400)],
+                    fill="#D9B76E")
+          d.polygon([(250,375),(405,350),(405,400),(250,425)],
+                    fill="#F5E6BD")
+          d.line((250,375,250,425), fill="#101B35", width=4)
+          for y in (385,395,405):
+              d.line((130,y,225,y+12), fill="#8C672B", width=2)
+              d.line((275,y+12,380,y), fill="#8C672B", width=2)
+
+          font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+          font = ImageFont.truetype(font_path, 43)
+          small = ImageFont.truetype(font_path, 16)
+
+          title = "LIFE MODE"
+          box = d.textbbox((0,0), title, font=font)
+          d.text(((size-(box[2]-box[0]))/2, 430), title,
+                 font=font, fill="#FFFFFF", stroke_width=1,
+                 stroke_fill="#D9B76E")
+          tagline = "LIVE BETTER"
+          box = d.textbbox((0,0), tagline, font=small)
+          d.text(((size-(box[2]-box[0]))/2, 480), tagline,
+                 font=small, fill="#D9B76E")
+
+          im.save("assets/brand/life_mode.png")
+          PY
+
+      - name: Install packages
+        run: flutter pub get
+
+      - name: Generate app icon
+        run: dart run flutter_launcher_icons
+
+      - name: Generate splash screen
+        run: dart run flutter_native_splash:create
+
+      - name: Build APK
+        run: flutter build apk --debug
+
+      - name: Save generated project to GitHub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Generate LIFE MODE Flutter app" || echo "No changes"
+          git push
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: LIFE-MODE-APK
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
